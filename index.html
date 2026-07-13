@@ -9,6 +9,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <style>
   * { box-sizing: border-box; }
+  :root { --sun-color: #C97B3D; }
   body {
     margin: 0;
     min-height: 100vh;
@@ -110,14 +111,84 @@
     color: #4A3F34;
   }
   .confirm strong { color: #2E2620; }
+
+  /* ── Sun controls panel ── */
+  .controls {
+    position: fixed;
+    bottom: 1.25rem;
+    right: 1.25rem;
+    background: #fff;
+    border: 1.5px solid #E4D3BC;
+    border-radius: 14px;
+    padding: 0.9rem 1rem;
+    box-shadow: 0 8px 24px -8px rgba(46,38,32,0.15);
+    width: 210px;
+    font-size: 0.8rem;
+  }
+  .controls .ctl-title {
+    font-weight: 600;
+    color: #2E2620;
+    margin-bottom: 0.7rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .controls .ctl-row {
+    margin-bottom: 0.75rem;
+  }
+  .controls .ctl-row:last-child { margin-bottom: 0; }
+  .controls label {
+    display: block;
+    color: #6B5D4F;
+    margin-bottom: 0.35rem;
+    font-size: 0.75rem;
+  }
+  .swatches { display: flex; gap: 6px; align-items: center; }
+  .swatch {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    padding: 0;
+  }
+  .swatch.active { border-color: #2E2620; }
+  .swatch-custom {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red);
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: #C97B3D;
+  }
+  .motion-buttons { display: flex; gap: 6px; }
+  .motion-buttons button {
+    flex: 1;
+    background: #FBF4E9;
+    color: #4A3F34;
+    border: 1px solid #E4D3BC;
+    border-radius: 8px;
+    padding: 0.4rem 0.3rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .motion-buttons button.active { background: #2E2620; color: #FFF6E9; border-color: #2E2620; }
+  .motion-buttons button:hover:not(.active) { border-color: #C97B3D; }
+  @media (max-width: 500px) {
+    .controls { left: 1.25rem; right: 1.25rem; width: auto; bottom: 1rem; }
+  }
 </style>
 </head>
 <body>
 
 <div class="card">
   <svg class="sun" id="sunIcon" viewBox="0 0 56 56" fill="none">
-    <circle cx="28" cy="28" r="11" fill="#C97B3D"/>
-    <g stroke="#C97B3D" stroke-width="2.2" stroke-linecap="round" id="rays">
+    <circle cx="28" cy="28" r="11" fill="var(--sun-color)" id="sunCore"/>
+    <g stroke="var(--sun-color)" stroke-width="2.2" stroke-linecap="round" id="rays">
       <line x1="28" y1="4" x2="28" y2="11"/>
       <line x1="28" y1="45" x2="28" y2="52"/>
       <line x1="4" y1="28" x2="11" y2="28"/>
@@ -144,6 +215,38 @@
   </div>
 </div>
 
+<div class="controls">
+  <div class="ctl-title">☀️ Sun settings</div>
+
+  <div class="ctl-row">
+    <label>Color</label>
+    <div class="swatches">
+      <button class="swatch active" style="background:#C97B3D;" data-color="#C97B3D" aria-label="Terracotta"></button>
+      <button class="swatch" style="background:#D4A537;" data-color="#D4A537" aria-label="Amber"></button>
+      <button class="swatch" style="background:#7C8B6F;" data-color="#7C8B6F" aria-label="Sage"></button>
+      <button class="swatch" style="background:#8B5CF6;" data-color="#8B5CF6" aria-label="Violet"></button>
+      <button class="swatch" style="background:#E0526B;" data-color="#E0526B" aria-label="Rose"></button>
+      <label for="customColor" style="margin:0;">
+        <input type="color" id="customColor" value="#C97B3D" style="width:22px; height:22px; border:none; padding:0; cursor:pointer; border-radius:50%; overflow:hidden;" aria-label="Custom color">
+      </label>
+    </div>
+  </div>
+
+  <div class="ctl-row">
+    <label for="speedRange">Rotation speed</label>
+    <input type="range" id="speedRange" min="2" max="60" value="24" step="1">
+  </div>
+
+  <div class="ctl-row">
+    <label>Direction</label>
+    <div class="motion-buttons">
+      <button id="dirCW" class="active" type="button">Clockwise</button>
+      <button id="dirCCW" type="button">Reverse</button>
+      <button id="dirPause" type="button">Pause</button>
+    </div>
+  </div>
+</div>
+
 <script>
   // Simple entrance — a few elements fading up in sequence, nothing more.
   gsap.from('#sunIcon', { opacity: 0, scale: 0.7, duration: 0.6, ease: 'back.out(2)' });
@@ -156,13 +259,84 @@
     ease: 'power2.out'
   });
 
-  // Gentle continuous rotation on the sun rays — the one "living" touch
-  gsap.to('#rays', {
+  // Gentle continuous rotation on the sun rays — now controllable
+  let rayTween = gsap.to('#rays', {
     rotation: 360,
     transformOrigin: '28px 28px',
     duration: 24,
     repeat: -1,
     ease: 'none'
+  });
+
+  // ── Color controls ──
+  function setSunColor(hex) {
+    document.documentElement.style.setProperty('--sun-color', hex);
+  }
+
+  document.querySelectorAll('.swatch[data-color]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.swatch[data-color]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      setSunColor(btn.dataset.color);
+      document.getElementById('customColor').value = btn.dataset.color;
+    });
+  });
+
+  document.getElementById('customColor').addEventListener('input', (e) => {
+    document.querySelectorAll('.swatch[data-color]').forEach(b => b.classList.remove('active'));
+    setSunColor(e.target.value);
+  });
+
+  // ── Speed control ──
+  // Slider value = seconds per full rotation. Lower = faster spin.
+  document.getElementById('speedRange').addEventListener('input', (e) => {
+    const seconds = Number(e.target.value);
+    const currentDirection = rayTween.vars.rotation === '+=360' || rayTween.vars.rotation === 360 ? 1 : -1;
+    rayTween.duration(seconds);
+  });
+
+  // ── Direction control ──
+  const dirCW = document.getElementById('dirCW');
+  const dirCCW = document.getElementById('dirCCW');
+  const dirPause = document.getElementById('dirPause');
+
+  function setActiveDirBtn(btn) {
+    [dirCW, dirCCW, dirPause].forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function rebuildRayTween(rotationValue) {
+    const seconds = Number(document.getElementById('speedRange').value);
+    rayTween.kill();
+    gsap.set('#rays', { rotation: 0 });
+    rayTween = gsap.to('#rays', {
+      rotation: rotationValue,
+      transformOrigin: '28px 28px',
+      duration: seconds,
+      repeat: -1,
+      ease: 'none'
+    });
+  }
+
+  dirCW.addEventListener('click', () => {
+    setActiveDirBtn(dirCW);
+    rebuildRayTween(360);
+  });
+  dirCCW.addEventListener('click', () => {
+    setActiveDirBtn(dirCCW);
+    rebuildRayTween(-360);
+  });
+  dirPause.addEventListener('click', () => {
+    setActiveDirBtn(dirPause);
+    rayTween.pause();
+  });
+
+  // Resuming speed/direction changes should un-pause if paused
+  document.getElementById('speedRange').addEventListener('change', () => {
+    if (dirPause.classList.contains('active')) {
+      setActiveDirBtn(dirCW);
+      rebuildRayTween(360);
+    }
   });
 
   // Form submit
@@ -181,4 +355,4 @@
   });
 </script>
 </body>
-</html
+</html>
