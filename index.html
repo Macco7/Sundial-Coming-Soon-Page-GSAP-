@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sundial — Launching soon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(160deg, #FFF6E9, #FBEFE0 55%, #F3E4D2);
+    font-family: 'Inter', sans-serif;
+    color: #2E2620;
+    padding: 1.5rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+  :focus-visible { outline: 2px solid #C97B3D; outline-offset: 3px; }
+
+  .card {
+    width: 100%;
+    max-width: 430px;
+    text-align: center;
+  }
+
+  .sun {
+    width: 56px; height: 56px;
+    margin: 0 auto 1.75rem;
+  }
+
+  .eyebrow {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #C97B3D;
+    margin-bottom: 0.9rem;
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-size: 2.4rem;
+    font-weight: 600;
+    line-height: 1.15;
+    margin: 0 0 0.9rem;
+  }
+
+  p.lede {
+    color: #6B5D4F;
+    font-size: 1rem;
+    line-height: 1.6;
+    max-width: 24rem;
+    margin: 0 auto 2rem;
+  }
+
+  form {
+    display: flex;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+  @media (max-width: 460px) { form { flex-direction: column; } }
+
+  input[type="email"] {
+    flex: 1;
+    border: 1.5px solid #E4D3BC;
+    background: #fff;
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    font-size: 0.95rem;
+    color: #2E2620;
+    font-family: 'Inter', sans-serif;
+  }
+  input[type="email"]:focus { border-color: #C97B3D; }
+  input[type="email"]::placeholder { color: #B3A28C; }
+
+  button {
+    background: #2E2620;
+    color: #FFF6E9;
+    border: none;
+    border-radius: 10px;
+    padding: 0.85rem 1.5rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    white-space: nowrap;
+  }
+  button:hover { background: #4A3F34; }
+
+  .fine-print {
+    font-size: 0.8rem;
+    color: #9C8C79;
+  }
+
+  .confirm {
+    display: none;
+    background: #fff;
+    border: 1.5px solid #E4D3BC;
+    border-radius: 12px;
+    padding: 1.4rem;
+    font-size: 0.95rem;
+    color: #4A3F34;
+  }
+  .confirm strong { color: #2E2620; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <svg class="sun" id="sunIcon" viewBox="0 0 56 56" fill="none">
+    <circle cx="28" cy="28" r="11" fill="#C97B3D"/>
+    <g stroke="#C97B3D" stroke-width="2.2" stroke-linecap="round" id="rays">
+      <line x1="28" y1="4" x2="28" y2="11"/>
+      <line x1="28" y1="45" x2="28" y2="52"/>
+      <line x1="4" y1="28" x2="11" y2="28"/>
+      <line x1="45" y1="28" x2="52" y2="28"/>
+      <line x1="10.5" y1="10.5" x2="15.5" y2="15.5"/>
+      <line x1="40.5" y1="40.5" x2="45.5" y2="45.5"/>
+      <line x1="10.5" y1="45.5" x2="15.5" y2="40.5"/>
+      <line x1="40.5" y1="15.5" x2="45.5" y2="10.5"/>
+    </g>
+  </svg>
+
+  <p class="eyebrow" id="el1">Launching this autumn</p>
+  <h1 id="el2">A calmer way to<br>plan your day.</h1>
+  <p class="lede" id="el3">Sundial is a minimal planner built around daylight, not deadlines. We're opening it up to a small group first — get on the list.</p>
+
+  <form id="waitForm">
+    <input type="email" id="emailInput" placeholder="you@email.com" required aria-label="Email address">
+    <button type="submit">Notify me</button>
+  </form>
+  <p class="fine-print" id="el4">No spam. One email when we launch, nothing before.</p>
+
+  <div class="confirm" id="confirmBox">
+    <strong>You're on the list.</strong> We'll email you the moment doors open.
+  </div>
+</div>
+
+<script>
+  // Simple entrance — a few elements fading up in sequence, nothing more.
+  gsap.from('#sunIcon', { opacity: 0, scale: 0.7, duration: 0.6, ease: 'back.out(2)' });
+  gsap.from(['#el1', '#el2', '#el3', 'form', '#el4'], {
+    opacity: 0,
+    y: 14,
+    duration: 0.6,
+    stagger: 0.12,
+    delay: 0.2,
+    ease: 'power2.out'
+  });
+
+  // Gentle continuous rotation on the sun rays — the one "living" touch
+  gsap.to('#rays', {
+    rotation: 360,
+    transformOrigin: '28px 28px',
+    duration: 24,
+    repeat: -1,
+    ease: 'none'
+  });
+
+  // Form submit
+  document.getElementById('waitForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    const form = this;
+    const confirmBox = document.getElementById('confirmBox');
+    gsap.to(form, {
+      opacity: 0, y: -8, duration: 0.25, onComplete: () => {
+        form.style.display = 'none';
+        document.getElementById('el4').style.display = 'none';
+        confirmBox.style.display = 'block';
+        gsap.from(confirmBox, { opacity: 0, y: 10, duration: 0.4 });
+      }
+    });
+  });
+</script>
+</body>
+</html
